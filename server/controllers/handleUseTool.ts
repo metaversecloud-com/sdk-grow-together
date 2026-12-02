@@ -131,7 +131,11 @@ export const handleUseTool = async (req: Request, res: Response) => {
       await cropAsset.fetchDataObject();
       let cropData = cropAsset.dataObject;
 
-      const appliedTools = plotData.crops[assetId]?.appliedTools || [];
+      // The crop can be gone from the owner's data (harvested or removed) while
+      // the client still shows it.
+      if (!plotData.crops?.[assetId]) throw "Crop not found";
+
+      const appliedTools = plotData.crops[assetId].appliedTools || [];
       if (appliedTools.length >= 3) {
         throw "Maximum number of tools has already applied to this crop.";
       } else {

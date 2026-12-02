@@ -10,7 +10,11 @@ export const standardizeError = (error: unknown): Error => {
 
   // If error is a string, create a new Error with that message
   if (typeof error === "string") {
-    return new Error(error);
+    const newError = new Error(error);
+    // Strings are thrown for game rules; errorHandler logs those as expected
+    // outcomes. Non-enumerable so the response body is unchanged.
+    Object.defineProperty(newError, "isGameRule", { value: true });
+    return newError;
   }
 
   // If error is an object, try to extract useful information

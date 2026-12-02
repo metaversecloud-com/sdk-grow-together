@@ -1,7 +1,7 @@
 import { VisitorInterface, WorldActivityType } from "@rtsdk/topia";
 import { World } from "./topiaInit.js";
 import { Credentials } from "../types/Credentials.js";
-import { standardizeError } from "./standardizeError.js";
+import { describeError } from "./errorHandler.js";
 import { getLevelsAndRanks } from "../../shared/index.js";
 
 export const checkDidIncreaseLevelOrRank = async (
@@ -61,7 +61,7 @@ export const checkDidIncreaseLevelOrRank = async (
           .catch((error) =>
             console.error(
               "Error triggering GAME_HIGH_SCORE activity in checkDidIncreaseLevelOrRank:",
-              standardizeError(error),
+              JSON.stringify(describeError(error)),
             ),
           ),
       );
@@ -74,14 +74,17 @@ export const checkDidIncreaseLevelOrRank = async (
           title,
         })
         .catch((error) => {
-          console.error("Error firing toast in checkDidIncreaseLevelOrRank:", standardizeError(error));
+          console.error("Error firing toast in checkDidIncreaseLevelOrRank:", JSON.stringify(describeError(error)));
         }),
     );
 
     if (analytics.length > 0) {
       promises.push(
         visitor.updateDataObject({}, { analytics }).catch((error) => {
-          console.error("Error updating data object in checkDidIncreaseLevelOrRank:", standardizeError(error));
+          console.error(
+            "Error updating data object in checkDidIncreaseLevelOrRank:",
+            JSON.stringify(describeError(error)),
+          );
         }),
       );
     }

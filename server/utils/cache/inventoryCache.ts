@@ -1,6 +1,6 @@
 import { Credentials, InventoryItemType } from "../../types/index.js";
 import { InventoryItemInterface } from "@rtsdk/topia";
-import { Ecosystem, standardizeError, structureEcosystemInventoryItem } from "../index.js";
+import { describeError, Ecosystem, standardizeError, structureEcosystemInventoryItem } from "../index.js";
 
 // Cache duration: 6 hours in milliseconds
 const CACHE_DURATION_MS = 6 * 60 * 60 * 1000;
@@ -136,7 +136,10 @@ class InventoryCache {
       });
       console.log(`[InventoryCache] Refreshed cache for key: ${cacheKey}`);
     } catch (error) {
-      console.error(`[InventoryCache] Background refresh failed for key: ${cacheKey}`, error);
+      console.error(
+        `[InventoryCache] Background refresh failed for key: ${cacheKey}`,
+        JSON.stringify(describeError(error)),
+      );
       // Keep the old data and mark as not refreshing so we can try again
       entry.isRefreshing = false;
     }
@@ -154,7 +157,7 @@ class InventoryCache {
       // Trigger background refresh if approaching expiry
       if (this.shouldRefresh(cachedEntry) && !cachedEntry.isRefreshing) {
         this.refreshInBackground(cacheKey, credentials).catch((error) => {
-          console.error(`[InventoryCache] Failed to trigger background refresh:`, error);
+          console.error(`[InventoryCache] Failed to trigger background refresh:`, JSON.stringify(describeError(error)));
         });
       }
 
@@ -178,7 +181,10 @@ class InventoryCache {
     } catch (error: any) {
       // If we have stale data, return it as fallback
       if (cachedEntry) {
-        console.warn(`[InventoryCache] Fetch failed, returning stale cache for key: ${cacheKey}`, error);
+        console.warn(
+          `[InventoryCache] Fetch failed, returning stale cache for key: ${cacheKey}`,
+          JSON.stringify(describeError(error)),
+        );
         return cachedEntry.data;
       }
       throw standardizeError(error);
