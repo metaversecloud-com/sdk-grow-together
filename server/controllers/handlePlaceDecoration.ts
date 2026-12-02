@@ -111,7 +111,7 @@ export const handlePlaceDecoration = async (req: Request, res: Response) => {
       uniqueName: `GrowTogether_decoration_${profileId}`,
       urlSlug,
     });
-    if (!decorationAsset.id) throw "Failed to place decoration asset";
+    if (!decorationAsset.id) throw new Error("Failed to place decoration asset");
 
     const now = new Date().toISOString();
     const decorationData = {

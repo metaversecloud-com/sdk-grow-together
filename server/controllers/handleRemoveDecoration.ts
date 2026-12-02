@@ -1,5 +1,6 @@
 import { Request, Response } from "express";
 import {
+  describeError,
   errorHandler,
   getCredentials,
   initializeVisitorData,
@@ -78,7 +79,7 @@ export const handleRemoveDecoration = async (req: Request, res: Response) => {
           position: droppedAsset.position,
         })
         .catch((error) => {
-          console.error(`Failed to trigger particle effect:`, error);
+          console.error(`Failed to trigger particle effect:`, JSON.stringify(describeError(error)));
         });
 
       await droppedAsset.deleteDroppedAsset();
