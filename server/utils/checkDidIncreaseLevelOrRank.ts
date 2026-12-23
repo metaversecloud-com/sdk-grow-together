@@ -56,14 +56,17 @@ export const checkDidIncreaseLevelOrRank = async (
 
       const world = await World.create(urlSlug, { credentials });
       promises.push(
-        world
-          .triggerActivity({ type: WorldActivityType.GAME_HIGH_SCORE, assetId })
-          .catch((error) =>
-            console.error(
-              "Error triggering GAME_HIGH_SCORE activity in checkDidIncreaseLevelOrRank:",
-              standardizeError(error),
-            ),
-          ),
+        world.triggerActivity({ type: WorldActivityType.GAME_HIGH_SCORE, assetId }).catch((error) => {
+          // 409 "Activity already set": the world already shows a high-score activity. Expected, not a failure.
+          if (error?.status === 409) {
+            console.info(`GAME_HIGH_SCORE activity already set in ${urlSlug}, skipped in checkDidIncreaseLevelOrRank`);
+            return;
+          }
+          console.error(
+            "Error triggering GAME_HIGH_SCORE activity in checkDidIncreaseLevelOrRank:",
+            standardizeError(error),
+          );
+        }),
       );
     }
 
